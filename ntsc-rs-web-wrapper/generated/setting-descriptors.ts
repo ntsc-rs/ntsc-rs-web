@@ -57,7 +57,7 @@ const SETTING_DESCRIPTORS: SettingDescriptor[] = [
     },
     {
         "label": "Video standard",
-        "description": "The analog color TV standard to emulate. PAL uses a higher color subcarrier frequency, equal U/V chroma bandwidth, and flips the phase of the V signal every line. The comb and 2D chroma demodulation filters are only available for NTSC; PAL falls back to the notch filter.",
+        "description": "The analog color TV standard to emulate. PAL uses a higher color subcarrier frequency, equal U/V chroma bandwidth, and flips the phase of the V signal every line. The comb and 2D chroma demodulation filters are only available for NTSC. PAL falls back to the notch filter. SECAM uses its own FM decoder.",
         "id": 62,
         "idName": "video_standard",
         "kind": 0,
@@ -72,6 +72,11 @@ const SETTING_DESCRIPTORS: SettingDescriptor[] = [
                     "label": "PAL",
                     "description": "PAL (Europe, Australia, much of Asia and Africa).",
                     "index": 1
+                },
+                {
+                    "label": "SECAM",
+                    "description": "Alternates FM red and blue color difference signals on successive lines.",
+                    "index": 2
                 }
             ],
             "defaultValue": 0
@@ -239,52 +244,8 @@ const SETTING_DESCRIPTORS: SettingDescriptor[] = [
         }
     },
     {
-        "label": "Scanline phase shift",
-        "description": "Phase shift of the chrominance (color) signal each scanline. Usually 180 degrees.",
-        "id": 2,
-        "idName": "video_scanline_phase_shift",
-        "kind": 0,
-        "value": {
-            "options": [
-                {
-                    "label": "0 degrees",
-                    "description": null,
-                    "index": 0
-                },
-                {
-                    "label": "90 degrees",
-                    "description": null,
-                    "index": 1
-                },
-                {
-                    "label": "180 degrees",
-                    "description": null,
-                    "index": 2
-                },
-                {
-                    "label": "270 degrees",
-                    "description": null,
-                    "index": 3
-                }
-            ],
-            "defaultValue": 2
-        }
-    },
-    {
-        "label": "Scanline phase shift offset",
-        "description": null,
-        "id": 3,
-        "idName": "video_scanline_phase_shift_offset",
-        "kind": 2,
-        "value": {
-            "min": 0,
-            "max": 3,
-            "defaultValue": 0
-        }
-    },
-    {
         "label": "Chroma demodulation filter",
-        "description": "Filter used to modulate the chrominance (color) data out of the composite NTSC signal.",
+        "description": "Filter used to separate chrominance (color) from the composite signal. SECAM always uses its dedicated FM decoder.",
         "id": 33,
         "idName": "chroma_demodulation",
         "kind": 0,
@@ -301,13 +262,23 @@ const SETTING_DESCRIPTORS: SettingDescriptor[] = [
                     "index": 1
                 },
                 {
+                    "label": "2D",
+                    "description": "2D \"digital-style\" filter. Highest all-around quality.",
+                    "index": 4
+                },
+                {
+                    "label": "2D adaptive",
+                    "description": "2D edge-following filter. Avoids \"dot crawl\" artifacts at all costs, but results in less detailed output and is likely to cause rainbow artifacts.",
+                    "index": 5
+                },
+                {
                     "label": "1-line comb",
-                    "description": "Average the current row with the previous one, phase-cancelling the chrominance (color) signals. Only works if the scanline phase shift is 180 degrees.",
+                    "description": "Average the current row with the previous one, phase-cancelling the chrominance (color) signals.",
                     "index": 2
                 },
                 {
                     "label": "2-line comb",
-                    "description": "Average the current row with the previous and next ones, phase-cancelling the chrominance (color) signals. Only works if the scanline phase shift is 180 degrees.",
+                    "description": "Average the current row with the previous and next ones, phase-cancelling the chrominance (color) signals.",
                     "index": 3
                 }
             ],
@@ -837,7 +808,7 @@ const SETTING_DESCRIPTORS: SettingDescriptor[] = [
         "idName": "vhs_chroma_vert_blend",
         "kind": 4,
         "value": {
-            "defaultValue": true
+            "defaultValue": false
         }
     },
     {

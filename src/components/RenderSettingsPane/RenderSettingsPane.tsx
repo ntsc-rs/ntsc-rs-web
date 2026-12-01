@@ -31,11 +31,17 @@ type PaneState =
 
 const hasDirectFSSupport = 'showSaveFilePicker' in window;
 
-// Value of the "video_standard" setting for PAL (see VideoStandard in ntsc-rs).
+// Values of the "video_standard" setting (see VideoStandard in ntsc-rs).
 const VIDEO_STANDARD_PAL = 1;
+const VIDEO_STANDARD_SECAM = 2;
 
 const ntscified = (sourceFileName: string, videoCodec: AppVideoCodec, videoStandard: number | boolean | undefined) => {
-    const suffix = videoStandard === VIDEO_STANDARD_PAL ? '_pal' : '_ntsc';
+    let suffix = '_ntsc';
+    if (videoStandard === VIDEO_STANDARD_PAL) {
+        suffix = '_pal';
+    } else if (videoStandard === VIDEO_STANDARD_SECAM) {
+        suffix = '_secam';
+    }
     const fileStub = sourceFileName.replace(/\..+/, '') + suffix;
     return `${fileStub}.${extensionForCodec(videoCodec)}`;
 };
@@ -209,7 +215,11 @@ const RenderSettingsPane = () => {
         const mediaBlob = appState.mediaBlob.value;
         if (!appState.renderVideoCodec.value || !mediaBlob) return;
         window.showSaveFilePicker({
-            suggestedName: ntscified(mediaBlob.name, appState.renderVideoCodec.value, appState.settings.video_standard?.value),
+            suggestedName: ntscified(
+                mediaBlob.name,
+                appState.renderVideoCodec.value,
+                appState.settings.video_standard?.value,
+            ),
             startIn: 'videos',
             id: 'save-video',
         }).then(handle => {
